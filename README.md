@@ -36,15 +36,39 @@ flowchart LR
 
 ## Results
 
-> Produced on the real dataset by the **Train on real data** workflow (Actions tab → *Run workflow*).
-> Will be filled in from that run's report. CI only trains on synthetic data to test the code.
+Real ULB dataset (284,807 transactions, 492 frauds), trained and evaluated by the **Train on real data**
+workflow. Test period = the most recent **56,962 transactions (75 frauds)**, never used for any decision.
+Costs: $5 per reviewed alert; a missed fraud costs its amount + a $15 chargeback fee.
 
-| Model | PR-AUC (95% CI) | Recall @ 80% precision | Test cost | Saved vs. no model |
-|---|---|---:|---:|---:|
-| Isolation Forest | _pending_ | | | |
-| Autoencoder | _pending_ | | | |
-| XGBoost | _pending_ | | | |
-| Hybrid XGB + AE | _pending_ | | | |
+**Ranking quality (test period)**
+
+| Model | PR-AUC (95% CI) | ROC-AUC | Recall @ 80% precision |
+|---|---|---:|---:|
+| Isolation Forest (unsupervised) | 0.085 (0.064–0.118) | 0.955 | 0.00 |
+| Autoencoder (unsupervised) | 0.139 (0.104–0.193) | 0.948 | 0.00 |
+| XGBoost (supervised) | **0.789** (0.701–0.869) | 0.987 | 0.77 |
+| Hybrid: XGBoost + AE error | 0.759 (0.654–0.856) | 0.986 | 0.76 |
+
+**Business impact at each model's cost-optimal threshold (test period).** Approving everything costs **$8,854**.
+
+| Model | Alerts | Frauds caught | Precision | Total cost | Saved vs no model |
+|---|---:|---:|---:|---:|---:|
+| Isolation Forest | 367 | 41/75 | 0.11 | $6,764 | $2,090 (24%) |
+| Autoencoder | 282 | 42/75 | 0.15 | $5,323 | $3,532 (40%) |
+| XGBoost | 71 | 58/75 | 0.82 | $3,011 | $5,843 (66%) |
+| **Hybrid (selected on validation)** | 63 | 54/75 | **0.86** | $3,318 | **$5,536 (63%)** |
+
+**What the results say**
+
+- **Labels matter most.** With labelled history available, supervised XGBoost beats both unsupervised
+  detectors by a wide margin (PR-AUC 0.79 vs 0.14). The autoencoder is still ~1.6x better than Isolation
+  Forest, and it is the right tool *before* chargeback labels arrive.
+- **The selection rule was followed, even when it lost.** The hybrid had the lowest *validation* cost, so it
+  was chosen. On the test period, plain XGBoost came out slightly cheaper ($3,011 vs $3,318), but the PR-AUC
+  intervals overlap heavily. With 75 test frauds, the two models are statistically indistinguishable.
+  Re-picking the model after looking at the test set would leak information, so the choice was not changed.
+- **The threshold is worth money.** For the selected model, the usual max-F1 threshold costs $3,610 on the
+  test period vs $3,318 for the cost-optimal one (8% less).
 
 ## Why this project is different
 
