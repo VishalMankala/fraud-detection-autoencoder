@@ -16,7 +16,7 @@ seen. A time split is pessimistic in the right way: it mimics deploying a model 
 ROC-AUC is also flattering, because false positives are divided by a huge number of normals. PR-AUC asks
 the operational question: of the transactions I flag, how many are fraud?
 
-**Why a confidence interval?** The test period has only about 100 frauds. A single fraud more or less
+**Why a confidence interval?** The test period has only 75 frauds. A single fraud more or less
 moves PR-AUC by a visible amount. A stratified bootstrap (1,000 resamples) shows how much of the gap
 between two models is noise.
 

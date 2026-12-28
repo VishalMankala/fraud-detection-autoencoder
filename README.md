@@ -58,6 +58,8 @@ Costs: $5 per reviewed alert; a missed fraud costs its amount + a $15 chargeback
 | XGBoost | 71 | 58/75 | 0.82 | $3,011 | $5,843 (66%) |
 | **Hybrid (selected on validation)** | 63 | 54/75 | **0.86** | $3,318 | **$5,536 (63%)** |
 
+![Fraud cost on the test period by model: $8,854 with no model, $3,318 with the selected hybrid](docs/cost_by_model.png)
+
 **What the results say**
 
 - **Labels matter most.** With labelled history available, supervised XGBoost beats both unsupervised
@@ -82,7 +84,7 @@ validation is used. The report also shows the cost of the common "max-F1" thresh
 Costs are configurable through `REVIEW_COST` and `CHARGEBACK_FEE`.
 
 **3. No peeking.** The champion is chosen by **validation** cost. The test period is scored once and
-reported, with a bootstrap 95% CI on PR-AUC. With only about 100 test frauds, that interval is wide, and the
+reported, with a bootstrap 95% CI on PR-AUC. With only 75 test frauds, that interval is wide, and the
 report says so.
 
 **4. Labels arrive late, so it uses an unsupervised signal too.** Chargebacks take weeks. The autoencoder
